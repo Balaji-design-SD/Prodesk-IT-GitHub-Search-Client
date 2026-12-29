@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dev-Detective — Search GitHub developer profiles, explore latest repositories, and compare users in Battle Mode.">
+  <title>Dev-Detective — GitHub Search Client</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="brand">
+        <img class="brand-logo" src="assets/icons/logo.svg" alt="" width="36" height="36">
+        <div class="brand-text">
+          <h1 class="brand-title">Dev-Detective</h1>
+          <p class="brand-subtitle">GitHub Profile &amp; Repository Explorer</p>
+        </div>
+      </div>
+
+      <nav class="mode-switch" aria-label="Application mode">
+        <button
+          id="mode-search-btn"
+          class="mode-btn is-active"
+          type="button"
+          aria-pressed="true"
+          aria-controls="search-mode-view"
+        >
+          Profile Search
+        </button>
+        <button
+          id="mode-battle-btn"
+          class="mode-btn"
+          type="button"
+          aria-pressed="false"
+          aria-controls="battle-mode-view"
+        >
+          Battle Mode
+        </button>
+      </nav>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- PHASE 1 & 2: PROFILE SEARCH VIEW -->
+      <section id="search-mode-view" class="view-section" aria-labelledby="search-heading">
+        <div class="panel search-panel">
+          <h2 id="search-heading" class="visually-hidden">Search GitHub Profile</h2>
+          <form id="search-form" class="search-form" novalidate>
+            <label class="visually-hidden" for="username-input">GitHub username</label>
+            <div class="input-group">
+              <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input
+                id="username-input"
+                name="username"
+                type="text"
+                placeholder="Search GitHub username (e.g. octocat, torvalds)"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="search-hint"
+              >
+            </div>
+            <div class="search-actions">
+              <button id="search-submit-btn" class="btn btn-primary" type="submit">
+                Search
+              </button>
+              <button id="search-clear-btn" class="btn btn-secondary" type="button">
+                Clear
+              </button>
+            </div>
+          </form>
+          <p id="search-hint" class="helper-text">
+            Enter a GitHub handle to inspect their profile and five most recently updated repositories.
+          </p>
+        </div>
+
+        <div id="search-loading" class="status-banner loading-banner" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="search-loading-text">Searching GitHub profile...</span>
+        </div>
+
+        <div id="search-error" class="status-banner error-banner" role="alert" hidden>
+          <p id="search-error-title" class="banner-title"></p>
+          <p id="search-error-message" class="banner-message"></p>
+        </div>
+
+        <div id="search-empty-state" class="panel empty-state">
+          <p class="empty-state-title">Ready to investigate a GitHub developer</p>
+          <p class="empty-state-copy">
+            Type a username above or try a quick lookup:
+          </p>
+          <div class="quick-links">
+            <button type="button" class="chip-btn" data-quick-user="octocat">octocat</button>
+            <button type="button" class="chip-btn" data-quick-user="torvalds">torvalds</button>
+            <button type="button" class="chip-btn" data-quick-user="gaearon">gaearon</button>
+          </div>
+        </div>
+
+        <section id="profile-section" class="panel profile-card" aria-label="GitHub user profile" hidden></section>
+
+        <section id="repos-section" class="repos-section" aria-labelledby="repos-heading" hidden>
+          <div class="section-header">
+            <h2 id="repos-heading" class="section-title">Latest Repositories</h2>
+            <span id="repos-count" class="section-meta"></span>
+          </div>
+
+          <div id="repos-loading" class="status-banner loading-banner" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Loading latest repositories...</span>
+          </div>
+
+          <div id="repos-error" class="status-banner error-banner" role="alert" hidden>
+            <p id="repos-error-title" class="banner-title"></p>
+            <p id="repos-error-message" class="banner-message"></p>
+          </div>
+
+          <div id="repos-empty" class="panel empty-state compact-empty" hidden>
+            <p class="empty-state-title">No public repositories found</p>
+            <p class="empty-state-copy">This GitHub user does not have any public repositories yet.</p>
+          </div>
+
+          <div id="repos-grid" class="repos-grid"></div>
+        </section>
+      </section>
+
+      <!-- PHASE 3: BATTLE MODE VIEW -->
+      <section id="battle-mode-view" class="view-section" aria-labelledby="battle-heading" hidden>
+        <div class="panel battle-panel">
+          <div class="battle-intro">
+            <h2 id="battle-heading" class="section-title">Battle Mode</h2>
+            <p class="helper-text">
+              Compare two GitHub developers head-to-head by total stars across their public repositories (up to 100 repositories per user).
+            </p>
+          </div>
+
+          <form id="battle-form" class="battle-form" novalidate>
+            <div class="battle-field">
+              <label for="battle-user-1" class="field-label">Challenger 1</label>
+              <input
+                id="battle-user-1"
+                name="user1"
+                type="text"
+                placeholder="e.g. octocat"
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </div>
+
+            <div class="battle-vs" aria-hidden="true">VS</div>
+
+            <div class="battle-field">
+              <label for="battle-user-2" class="field-label">Challenger 2</label>
+              <input
+                id="battle-user-2"
+                name="user2"
+                type="text"
+                placeholder="e.g. torvalds"
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </div>
+
+            <div class="battle-actions">
+              <button id="battle-submit-btn" class="btn btn-primary" type="submit">
+                Compare Users
+              </button>
+              <button id="battle-reset-btn" class="btn btn-secondary" type="button">
+                Reset
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="battle-loading" class="status-banner loading-banner" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Fetching both profiles and calculating total stars...</span>
+        </div>
+
+        <div id="battle-error" class="status-banner error-banner" role="alert" hidden>
+          <p id="battle-error-title" class="banner-title"></p>
+          <p id="battle-error-message" class="banner-message"></p>
+        </div>
+
+        <div id="battle-summary" class="status-banner battle-summary" role="status" aria-live="polite" hidden></div>
+
+        <div id="battle-results" class="battle-grid" hidden></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Dev-Detective · HTML5, CSS3 &amp; Vanilla JavaScript · Uses the public GitHub REST API</p>
+    </footer>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
